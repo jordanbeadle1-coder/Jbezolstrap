@@ -1,0 +1,144 @@
+<Window
+    x:Class="Bloxstrap.UI.Elements.Bootstrapper.ModernDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:resources="clr-namespace:Bloxstrap.Resources"
+    Width="380"
+    Height="300"
+    WindowStyle="None"
+    AllowsTransparency="True"
+    Background="Transparent"
+    ResizeMode="NoResize"
+    ShowInTaskbar="True"
+    WindowStartupLocation="CenterScreen"
+    FontFamily="Segoe UI Variable Display, Segoe UI"
+    TextOptions.TextFormattingMode="Ideal"
+    Closing="Window_Closing"
+    Loaded="Window_Loaded"
+    MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo ProgressState="{Binding Path=TaskbarProgressState}" ProgressValue="{Binding Path=TaskbarProgressValue}" />
+    </Window.TaskbarItemInfo>
+
+    <Window.Resources>
+        <!-- Colours are swapped for light mode in code-behind -->
+        <SolidColorBrush x:Key="CardBrush" Color="#F21C1C1E" />
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#22FFFFFF" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFF5F5F7" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF98989D" />
+        <SolidColorBrush x:Key="TrackBrush" Color="#26FFFFFF" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#FF0A84FF" />
+        <SolidColorBrush x:Key="ButtonBrush" Color="#1FFFFFFF" />
+        <SolidColorBrush x:Key="ButtonHoverBrush" Color="#33FFFFFF" />
+
+        <!-- Thin pill-shaped progress bar with a sliding indeterminate animation -->
+        <Style x:Key="PillProgressBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border x:Name="PART_Track" CornerRadius="2.5" Background="{DynamicResource TrackBrush}" ClipToBounds="True">
+                            <Grid ClipToBounds="True">
+                                <Border x:Name="PART_Indicator" CornerRadius="2.5" Background="{DynamicResource AccentBrush}" HorizontalAlignment="Left" />
+                                <Border x:Name="Slider" CornerRadius="2.5" Background="{DynamicResource AccentBrush}" Width="90" HorizontalAlignment="Left" Visibility="Collapsed">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform x:Name="SliderTransform" X="-90" />
+                                    </Border.RenderTransform>
+                                </Border>
+                            </Grid>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Determinate" />
+                                    <VisualState x:Name="Indeterminate">
+                                        <Storyboard RepeatBehavior="Forever">
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Slider" Storyboard.TargetProperty="Visibility">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <ObjectAnimationUsingKeyFrames Storyboard.TargetName="PART_Indicator" Storyboard.TargetProperty="Visibility">
+                                                <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Collapsed}" />
+                                            </ObjectAnimationUsingKeyFrames>
+                                            <DoubleAnimation Storyboard.TargetName="SliderTransform" Storyboard.TargetProperty="X" From="-90" To="300" Duration="0:0:1.3">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseInOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Rounded pill button -->
+        <Style x:Key="PillButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ButtonBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" CornerRadius="14" Background="{TemplateBinding Background}" Padding="22,6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Outer margin leaves room for the soft shadow -->
+    <Grid Margin="20" x:Name="Root" RenderTransformOrigin="0.5,0.5" Opacity="0">
+        <Grid.RenderTransform>
+            <ScaleTransform x:Name="RootScale" ScaleX="0.94" ScaleY="0.94" />
+        </Grid.RenderTransform>
+
+        <Border CornerRadius="22" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.35" Color="Black" />
+            </Border.Effect>
+        </Border>
+
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="32,0">
+            <!-- Squircle-style app icon -->
+            <Border Width="72" Height="72" CornerRadius="17" HorizontalAlignment="Center" ClipToBounds="True">
+                <Border.Background>
+                    <ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" />
+                </Border.Background>
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="14" ShadowDepth="3" Direction="270" Opacity="0.3" Color="Black" />
+                </Border.Effect>
+            </Border>
+
+            <TextBlock Margin="0,16,0,0" HorizontalAlignment="Center" Text="{Binding Title}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" />
+            <TextBlock Margin="0,4,0,0" HorizontalAlignment="Center" Text="{Binding Message}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+
+            <ProgressBar Margin="0,18,0,0" Style="{StaticResource PillProgressBar}"
+                         IsIndeterminate="{Binding ProgressIndeterminate, Mode=OneWay}"
+                         Maximum="{Binding ProgressMaximum, Mode=OneWay}"
+                         Value="{Binding ProgressValue, Mode=OneWay}" />
+
+            <Button Margin="0,18,0,0" HorizontalAlignment="Center" Style="{StaticResource PillButton}"
+                    Content="{x:Static resources:Strings.Common_Cancel}"
+                    Visibility="{Binding CancelButtonVisibility, Mode=OneWay}"
+                    IsEnabled="{Binding CancelEnabled, Mode=OneWay}"
+                    Command="{Binding CancelInstallCommand}" />
+        </StackPanel>
+    </Grid>
+</Window>
