@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -106,23 +106,6 @@ namespace Bloxstrap.UI.Elements.Bootstrapper
             Title = App.Settings.Prop.BootstrapperTitle;
             Icon = App.Settings.Prop.BootstrapperIcon.GetIcon().GetImageSource();
 
-            if (App.Settings.Prop.Theme.GetFinal() != Enums.Theme.Dark)
-                ApplyLightPalette();
-        }
-
-        private void ApplyLightPalette()
-        {
-            static SolidColorBrush B(uint argb) => new(Color.FromArgb(
-                (byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
-
-            Resources["CardBrush"] = B(0xF5F5F5F7);
-            Resources["CardBorderBrush"] = B(0x14000000);
-            Resources["PrimaryTextBrush"] = B(0xFF1D1D1F);
-            Resources["SecondaryTextBrush"] = B(0xFF6E6E73);
-            Resources["TrackBrush"] = B(0x1A000000);
-            Resources["AccentBrush"] = B(0xFF007AFF);
-            Resources["ButtonBrush"] = B(0x12000000);
-            Resources["ButtonHoverBrush"] = B(0x22000000);
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)

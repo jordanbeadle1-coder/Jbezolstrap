@@ -22,15 +22,15 @@
     </Window.TaskbarItemInfo>
 
     <Window.Resources>
-        <!-- Colours are swapped for light mode in code-behind -->
-        <SolidColorBrush x:Key="CardBrush" Color="#F21C1C1E" />
-        <SolidColorBrush x:Key="CardBorderBrush" Color="#22FFFFFF" />
+        <!-- Jbezolstrap red & black -->
+        <SolidColorBrush x:Key="CardBrush" Color="#F50B0B0C" />
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#40FF3B30" />
         <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFF5F5F7" />
         <SolidColorBrush x:Key="SecondaryTextBrush" Color="#FF98989D" />
-        <SolidColorBrush x:Key="TrackBrush" Color="#26FFFFFF" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#FF0A84FF" />
-        <SolidColorBrush x:Key="ButtonBrush" Color="#1FFFFFFF" />
-        <SolidColorBrush x:Key="ButtonHoverBrush" Color="#33FFFFFF" />
+        <SolidColorBrush x:Key="TrackBrush" Color="#33FF3B30" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#FFFF3B30" />
+        <SolidColorBrush x:Key="ButtonBrush" Color="#26FF3B30" />
+        <SolidColorBrush x:Key="ButtonHoverBrush" Color="#4DFF3B30" />
 
         <!-- Thin pill-shaped progress bar with a sliding indeterminate animation -->
         <Style x:Key="PillProgressBar" TargetType="ProgressBar">
@@ -111,7 +111,7 @@
 
         <Border CornerRadius="22" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.35" Color="Black" />
+                <DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.45" Color="#FF2020" />
             </Border.Effect>
         </Border>
 
