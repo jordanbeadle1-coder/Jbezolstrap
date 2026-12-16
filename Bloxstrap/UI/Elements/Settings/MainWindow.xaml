@@ -236,7 +236,10 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <ui:InfoBar x:Name="AlertBar" Grid.Row="0" Margin="0,0,28,8" Padding="8" Visibility="Collapsed" IsOpen="True" Message="" Severity="Warning" IsClosable="False" />
+                <StackPanel Grid.Row="0">
+                    <ui:InfoBar x:Name="UpdateBar" Margin="0,0,28,8" Padding="8" Visibility="Collapsed" IsOpen="True" Title="Update available" Message="" Severity="Success" IsClosable="True" />
+                    <ui:InfoBar x:Name="AlertBar" Margin="0,0,28,8" Padding="8" Visibility="Collapsed" IsOpen="True" Message="" Severity="Warning" IsClosable="False" />
+                </StackPanel>
                 <TextBlock x:Name="PageTitle" Grid.Row="1" FontSize="28" FontWeight="Bold" Foreground="White" Margin="0,0,0,10" />
                 <Frame x:Name="RootFrame" Grid.Row="2" />
 

@@ -84,6 +84,8 @@ namespace Bloxstrap.UI.Elements.Settings
                 {
                     BuildSearchIndexAutomatically();
                 }, System.Windows.Threading.DispatcherPriority.Background);
+
+                CheckForUpdateBanner();
             };
         }
 
@@ -123,6 +125,24 @@ namespace Bloxstrap.UI.Elements.Settings
         {
             await Task.Delay(500); // wait for everything to finish loading
             AlreadyRunningSnackbar.Show();
+        }
+
+        private async void CheckForUpdateBanner()
+        {
+            try
+            {
+                var release = await App.GetLatestRelease();
+
+                if (release is null || Utilities.CompareVersions(App.Version, release.TagName) != VersionComparison.LessThan)
+                    return;
+
+                UpdateBar.Message = $"Jbezolstrap {release.TagName} is out (you have v{App.Version}). It installs automatically the next time you launch Roblox, or press Save & Launch.";
+                UpdateBar.Visibility = Visibility.Visible;
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("MainWindow::CheckForUpdateBanner", ex);
+            }
         }
 
         #region Jbezolstrap sidebar
