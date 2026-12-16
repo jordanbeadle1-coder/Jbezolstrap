@@ -45,6 +45,7 @@ namespace Bloxstrap.UI.Elements.Settings
 
             gbs.Opacity = viewModel.GBSEnabled ? 1 : 0.5;
             gbs.IsEnabled = viewModel.GBSEnabled; // binding doesnt work as expected so we are setting it in here instead
+            NavGbs.IsEnabled = viewModel.GBSEnabled;
 
             LoadState();
 
@@ -72,6 +73,8 @@ namespace Bloxstrap.UI.Elements.Settings
                 INavigationItem? currentPage = RootNavigation.Current;
 
                 App.State.Prop.LastPage = currentPage?.PageType.FullName!;
+
+                SyncSidebar(currentPage);
             }
 
             // run scraper
@@ -121,6 +124,45 @@ namespace Bloxstrap.UI.Elements.Settings
             await Task.Delay(500); // wait for everything to finish loading
             AlreadyRunningSnackbar.Show();
         }
+
+        #region Jbezolstrap sidebar
+        private bool _syncingSidebar;
+
+        private void NavButton_Checked(object sender, RoutedEventArgs e)
+        {
+            if (_syncingSidebar || sender is not RadioButton { DataContext: string tag })
+                return;
+
+            var item = RootNavigation.Items.OfType<NavigationItem>().FirstOrDefault(x => (x.Tag as string) == tag);
+
+            if (item?.PageType is not null)
+                Navigate(item.PageType);
+        }
+
+        private void AboutButton_Checked(object sender, RoutedEventArgs e)
+        {
+            if (sender is RadioButton rb)
+                rb.IsChecked = false;
+        }
+
+        private void SyncSidebar(INavigationItem? current)
+        {
+            if (current is null)
+                return;
+
+            string? tag = (current as NavigationItem)?.Tag as string;
+            if (tag == "fastflageditor")
+                tag = "fastflags";
+
+            _syncingSidebar = true;
+            foreach (var rb in JbzNav.Children.OfType<RadioButton>())
+                rb.IsChecked = (rb.DataContext as string) == tag;
+            _syncingSidebar = false;
+
+            PageTitle.Text = (current as NavigationItem)?.Content?.ToString() ?? "";
+            PageTitle.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(250)));
+        }
+        #endregion
 
         #region INavigationWindow methods
 
