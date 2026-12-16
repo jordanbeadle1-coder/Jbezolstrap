@@ -1,0 +1,85 @@
+name: Sync with Fishstrap
+
+# Every day, check if Fishstrap published a new release. If so, merge it into
+# Jbezolstrap (keeping Jbezolstrap's name, logo, theme and menu), bump the
+# version and trigger a build + release. If anything goes wrong, nothing is
+# released and an issue is opened explaining what happened.
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+env:
+  # Fishstrap commit Jbezolstrap was originally made from
+  BASE_SHA: a14279a010751983456f2cf764a6d4c8c70445f1
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check for a new Fishstrap release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api repos/fishstrap/fishstrap/releases/latest --jq .tag_name)
+          current=$(cat .upstream-version 2>/dev/null || echo "v3.3.1")
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "Fishstrap latest: $latest / Jbezolstrap has: $current"
+          if [ "$latest" = "$current" ]; then
+            echo "update=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "update=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge Fishstrap ${{ steps.check.outputs.latest }}
+        if: steps.check.outputs.update == 'true'
+        run: |
+          set -e
+          git config user.name "jbezol-bot"
+          git config user.email "jordanbeadle1-coder@users.noreply.github.com"
+          git remote add upstream https://github.com/fishstrap/fishstrap.git
+          git fetch upstream --tags --force
+
+          # One-time: tell git where Jbezolstrap came from, so future merges only bring in new changes
+          if ! git merge-base --is-ancestor "$BASE_SHA" HEAD; then
+            git merge -s ours --allow-unrelated-histories --no-edit -m "Record Fishstrap base" "$BASE_SHA"
+          fi
+
+          # Bring in Fishstrap's changes. Where both sides changed the same lines, keep Jbezolstrap's.
+          git merge -X ours --no-edit -m "Merge Fishstrap ${{ steps.check.outputs.latest }}" "refs/tags/${{ steps.check.outputs.latest }}"
+
+          # Bump Jbezolstrap's own version (patch +1)
+          csproj=Bloxstrap/Bloxstrap.csproj
+          cur=$(grep -oP '(?<=<Version>)[^<]+' $csproj)
+          IFS=. read -r a b c <<< "$cur"
+          new="$a.$b.$((c+1))"
+          sed -i "s#<Version>.*</Version>#<Version>$new</Version>#; s#<FileVersion>.*</FileVersion>#<FileVersion>$new</FileVersion>#" $csproj
+
+          echo "${{ steps.check.outputs.latest }}" > .upstream-version
+          git add -A
+          git commit -m "v$new: includes Fishstrap ${{ steps.check.outputs.latest }}"
+          git push origin HEAD:main
+
+      - name: Build and publish the update
+        if: steps.check.outputs.update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci-release.yml --ref main
+
+      - name: Report a problem
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Auto-update from Fishstrap ${{ steps.check.outputs.latest }} needs a hand" \
+            --body "The daily sync couldn't merge Fishstrap ${{ steps.check.outputs.latest }} automatically, so nothing was released. Details: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
